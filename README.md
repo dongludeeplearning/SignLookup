@@ -1,6 +1,7 @@
 
 
-# SignLookup: Motion-to-ASL Word Retrieval with 3D Mesh Generation
+
+# SignLookup: Memory-Motion to ASL Word Retrieval with 3D Mesh Generation
 
 
 🧠 Motivation
