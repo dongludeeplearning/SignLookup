@@ -1,6 +1,23 @@
 
 
-SignLookup: Motion-to-ASL Word Retrieval with 3D Visualization
+# SignLookup: Motion-to-ASL Word Retrieval with 3D Mesh Generation
+
+
+🧠 Motivation
+
+ASL learners often face a common challenge:
+
+“I remember how the sign moves, but I don’t remember what it means.”
+
+Traditional dictionaries rely on:
+	•	Alphabetical order
+	•	Topic categories
+	•	Text search
+
+But none of these are effective when the learner only remembers the motion.
+
+SignLookup fills this gap by providing a motion-centric lookup system—a reverse dictionary for ASL based on movement rather than text.
+
 
 🔍 Overview
 
@@ -23,25 +40,11 @@ Given a user-described or user-recorded hand motion, SignLookup automatically ge
 
 2. ASL Word Inference
 
-The system infers probable ASL word candidates that match the generated motion description, helping learners recall vocabulary they partially remember.
+The RAG system infers probable ASL word candidates that match the generated motion description, helping learners recall vocabulary they partially remember.
 
-3. 3D Motion Visualization
+3. 3D Motion Generation and Visualization
 
-To ensure clarity and correctness, SignLookup renders a 3D SMPL-X motion preview, allowing users to visually confirm whether the inferred sign matches their memory.
+To ensure clarity and correctness, SignLookup generates and renders a 3D SMPL-X motion preview, allowing users to visually confirm whether the inferred sign matches their memory.
 
 ⸻
 
-🧠 Motivation
-
-ASL learners often face a common challenge:
-
-“I remember how the sign moves, but I don’t remember what it means.”
-
-Traditional dictionaries rely on:
-	•	Alphabetical order
-	•	Topic categories
-	•	Text search
-
-But none of these are effective when the learner only remembers the motion.
-
-SignLookup fills this gap by providing a motion-centric lookup system—a reverse dictionary for ASL based on movement rather than text.
