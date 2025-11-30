@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ASL Description Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top left, #4f46e5 0, #1e293b 40%, #020617 100%);
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-soft: rgba(148, 163, 184, 0.25);
+      --radius-xl: 18px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.8);
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .main-title {
+      text-align: center;
+      margin-bottom: 32px;
+      z-index: 1;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .main-title h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #e5e7eb;
+      text-shadow: 0 2px 8px rgba(15, 23, 42, 0.5);
+      margin: 0;
+      background: linear-gradient(135deg, #e5e7eb 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @media (max-width: 768px) {
+      .main-title h1 {
+        font-size: 1.8rem;
+      }
+      .main-title {
+        margin-bottom: 24px;
+      }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.88),
+        rgba(15, 23, 42, 0.75)
+      );
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.2), transparent 55%);
+      mix-blend-mode: screen;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .app-header {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      z-index: 1;
+    }
+
+    .title-block h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .badge-strip {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .badge-strip span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      white-space: nowrap;
+    }
+
+    .badge-strip span.highlight {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #e0f2fe;
+    }
+
+    /* Layout */
+    .layout {
+      position: relative;
+      display: grid;
+      grid-template-columns: 210px minmax(260px, 1.4fr) minmax(280px, 1.5fr);
+      gap: 16px;
+      z-index: 1;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-soft);
+      padding: 14px 14px 12px;
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(148, 163, 184, 0.08),
+        transparent 45%
+      );
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .panel-subtitle {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Left: Nav tabs */
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .tab-button {
+      all: unset;
+      cursor: pointer;
+      padding: 9px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      transition: background var(--transition-fast), border-color var(--transition-fast),
+        color var(--transition-fast), transform 0.12s ease-out;
+      position: relative;
+    }
+
+    .tab-button::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.7);
+      flex-shrink: 0;
+    }
+
+    .tab-button:hover {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .tab-button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .tab-button.active::before {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-label-main {
+      font-weight: 540;
+    }
+
+    .tab-label-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Middle: Option chips */
+    .hand-mode-selector {
+      margin-top: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .hand-mode-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hand-mode-options {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hand-mode-btn {
+      all: unset;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.8);
+      transition: all var(--transition-fast);
+    }
+
+    .hand-mode-btn:hover {
+      background: rgba(30, 64, 175, 0.85);
+      border-color: rgba(129, 140, 248, 0.9);
+    }
+
+    .hand-mode-btn.active {
+      background: var(--accent);
+      border-color: #0ea5e9;
+      color: #0b1120;
+      font-weight: 600;
+    }
+
+    .options-wrapper {
+      margin-top: 4px;
+      max-height: 340px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .option-chip {
+      all: unset;
+      cursor: pointer;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.78rem;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.8);
+      transition: background var(--transition-fast), border-color var(--transition-fast),
+        transform 0.12s ease-out, box-shadow 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    .handshape-chip {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      transition: background var(--transition-fast), border-color var(--transition-fast),
+        transform 0.12s ease-out, box-shadow 0.12s ease-out;
+      min-width: 100px;
+    }
+
+    .handshape-image {
+      width: 80px;
+      height: 80px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .handshape-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .handshape-image-placeholder {
+      font-size: 2rem;
+      color: rgba(148, 163, 184, 0.6);
+    }
+
+    .handshape-label {
+      font-size: 0.75rem;
+      color: var(--text-main);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .handshape-chip:hover {
+      background: rgba(30, 64, 175, 0.85);
+      border-color: rgba(129, 140, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .handshape-chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.5);
+    }
+
+    .handshape-chip.selected .handshape-label {
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .handshape-chip.selected .handshape-image {
+      border-color: var(--accent);
+    }
+
+    .option-chip:hover {
+      background: rgba(30, 64, 175, 0.85);
+      border-color: rgba(129, 140, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .option-chip.selected {
+      background: var(--accent);
+      border-color: #0ea5e9;
+      color: #0b1120;
+      box-shadow: 0 0 0 1px rgba(8, 47, 73, 0.9);
+    }
+
+    .hint-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Right: Description panel */
+    .description-body {
+      margin-top: 2px;
+      padding: 8px 10px 6px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 60%);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+    }
+
+    .description-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+    }
+
+    .description-label {
+      width: 145px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .description-value {
+      color: #e5e7eb;
+      min-height: 1.1em;
+    }
+
+    .description-value.placeholder {
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .description-footer {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .summary-pill {
+      font-size: 0.74rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5e7eb;
+      max-width: 100%;
+      min-height: 60px;
+      white-space: normal;
+      overflow: auto;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ghost-button {
+      all: unset;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.8);
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .ghost-button:hover {
+      border-color: var(--accent);
+      color: #e0f2fe;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .copy-toast {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 8px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .copy-toast-msg {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.95);
+      color: #e0f2f1;
+      font-size: 0.74rem;
+      border: 1px solid rgba(34, 197, 94, 0.8);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.7);
+    }
+
+    .copy-toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scrollbar (subtle) */
+    .options-wrapper::-webkit-scrollbar {
+      width: 6px;
+    }
+    .options-wrapper::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .options-wrapper::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-title">
+    <h1>American Sign Language Look-up System</h1>
+  </div>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="title-block">
+        <h1>
+          ASL Description Builder
+          <span class="title-pill">Handshape · Location · Movement</span>
+        </h1>
+        <p class="subtitle">
+          Click through the five parameters, pick values in the middle panel, and the right panel will assemble a clean description for your ASL sign.
+        </p>
+      </div>
+      <div class="badge-strip">
+        <span class="highlight">5-Parameter View</span>
+        <span>For glossing &amp; motion notes</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: Parameter Tabs -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Config Parameters</div>
+          <div class="panel-subtitle">Select a category</div>
+        </div>
+        <div class="tab-list">
+          <button class="tab-button active" data-param="handshape">
+            <div>
+              <div class="tab-label-main">Handshape</div>
+              <div class="tab-label-sub">A-hand, B-hand, C-hand...</div>
+            </div>
+          </button>
+          <button class="tab-button" data-param="palmOrientation">
+            <div>
+              <div class="tab-label-main">Palm Orientation</div>
+              <div class="tab-label-sub">Palm up / down / in / out</div>
+            </div>
+          </button>
+          <button class="tab-button" data-param="location">
+            <div>
+              <div class="tab-label-main">Location</div>
+              <div class="tab-label-sub">Neutral space, face, torso...</div>
+            </div>
+          </button>
+          <button class="tab-button" data-param="movement">
+            <div>
+              <div class="tab-label-main">Movement</div>
+              <div class="tab-label-sub">Path, repetition, wrist action</div>
+            </div>
+          </button>
+          <button class="tab-button" data-param="nonManual">
+            <div>
+              <div class="tab-label-main">Non-manual Signals</div>
+              <div class="tab-label-sub">Eyebrows, mouth, head &amp; body</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Middle: Options for current parameter -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="options-title">Handshape Options</div>
+          <div class="panel-subtitle" id="options-subtitle">
+            Click to add a handshape to your description.
+          </div>
+        </div>
+        <div id="hand-mode-selector" class="hand-mode-selector" style="display: none;">
+          <div class="hand-mode-label">Hand Configuration</div>
+          <div class="hand-mode-options">
+            <button class="hand-mode-btn active" data-mode="single">Single Hand</button>
+            <button class="hand-mode-btn" data-mode="both-same">Both Hands Same</button>
+            <button class="hand-mode-btn" data-mode="both-different">Both Hands Different</button>
+          </div>
+        </div>
+        <div class="options-wrapper">
+          <div id="options-grid" class="options-grid">
+            <!-- Chips injected by JS -->
+          </div>
+        </div>
+        <p class="hint-text" id="options-hint">
+          Tip: you can change the parameter on the left, then choose another value here — the right panel will always keep the full 5-parameter summary.
+        </p>
+      </section>
+
+      <!-- Right: Description -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Generated Description</div>
+          <div class="panel-subtitle">Ready to copy into your notes or dataset</div>
+        </div>
+        <div class="description-body" id="description-body">
+          <div class="description-line">
+            <div class="description-label">Handshape</div>
+            <div id="desc-handshape" class="description-value placeholder">
+              (not selected yet)
+            </div>
+          </div>
+          <div class="description-line">
+            <div class="description-label">Palm orientation</div>
+            <div id="desc-palmOrientation" class="description-value placeholder">
+              (not selected yet)
+            </div>
+          </div>
+          <div class="description-line">
+            <div class="description-label">Location</div>
+            <div id="desc-location" class="description-value placeholder">
+              (not selected yet)
+            </div>
+          </div>
+          <div class="description-line">
+            <div class="description-label">Movement</div>
+            <div id="desc-movement" class="description-value placeholder">
+              (not selected yet)
+            </div>
+          </div>
+          <div class="description-line">
+            <div class="description-label">Non-manual signals</div>
+            <div id="desc-nonManual" class="description-value placeholder">
+              (not selected yet)
+            </div>
+          </div>
+        </div>
+        <div class="description-footer">
+          <div class="summary-pill" id="summary-pill">
+            Handshape: —; Palm orientation: —; Location: —; Movement: —; Non-manual signals: —.
+          </div>
+          <div class="actions">
+            <button class="ghost-button" id="copy-btn">Copy text</button>
+            <button class="ghost-button" id="reset-btn">Reset</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="copy-toast">
+      <div class="copy-toast-msg" id="copy-toast-msg">Copied to clipboard ✨</div>
+    </div>
+  </div>
+
+  <script>
+    // Handshape image mapping - Images should be placed in 'images/handshapes/' folder
+    // Supported formats: .png, .jpg, .jpeg, .svg
+    // File naming: Use the exact handshape name, e.g., "1.png", "A.png", "Bent 3.png"
+    const HANDSHAPE_IMAGES = {
+      // Numbers
+      "1": "images/handshapes/1.png",
+      "2": "images/handshapes/2.png",
+      "3": "images/handshapes/3.png",
+      "Bent 3": "images/handshapes/Bent 3.png",
+      "4": "images/handshapes/4.png",
+      "5": "images/handshapes/5.png",
+      "Bent 5": "images/handshapes/Bent 5.png",
+      "6": "images/handshapes/6.png",
+      "7": "images/handshapes/7.png",
+      "8": "images/handshapes/8.png",
+      "Open 8": "images/handshapes/Open 8.png",
+      "9": "images/handshapes/9.png",
+      "10": "images/handshapes/10.png",
+      // Letters
+      "A": "images/handshapes/A.png",
+      "Open A": "images/handshapes/Open A.png",
+      "B": "images/handshapes/B.png",
+      "Open B": "images/handshapes/Open B.png",
+      "Bent B": "images/handshapes/Bent B.png",
+      "C": "images/handshapes/C.png",
+      "D": "images/handshapes/D.png",
+      "E": "images/handshapes/E.png",
+      "F": "images/handshapes/F.png",
+      "Open F": "images/handshapes/Open F.png",
+      "G": "images/handshapes/G.png",
+      "H": "images/handshapes/H.png",
+      "I": "images/handshapes/I.png",
+      "K": "images/handshapes/K.png",
+      "L": "images/handshapes/L.png",
+      "Bent L": "images/handshapes/Bent L.png",
+      "M": "images/handshapes/M.png",
+      "N": "images/handshapes/N.png",
+      "Open N": "images/handshapes/Open N.png",
+      "O": "images/handshapes/O.png",
+      "Baby O": "images/handshapes/Baby O.png",
+      "Flattened O": "images/handshapes/Flattened O.png",
+      "R": "images/handshapes/R.png",
+      "S": "images/handshapes/S.png",
+      "T": "images/handshapes/T.png",
+      "V": "images/handshapes/V.png",
+      "Bent V": "images/handshapes/Bent V.png",
+      "W": "images/handshapes/W.png",
+      "X": "images/handshapes/X.png",
+      "Y": "images/handshapes/Y.png",
+      // Special combinations
+      "L-1": "images/handshapes/L-1.png",
+      "1-l": "images/handshapes/1-l.png"
+    };
+
+    const PARAMETERS = {
+      handshape: [
+        "1", "2", "3", "Bent 3", "4", "5", "Bent 5", "6", "7", "8", "Open 8", "9", "10",
+        "A", "Open A", "B", "Open B", "Bent B", "C", "D", "E", "F", "Open F", "G", "H", "I", "K", 
+        "L", "Bent L", "M", "N", "Open N", "O", "Baby O", "Flattened O", "R", "S", "T", "V", 
+        "Bent V", "W", "X", "Y", "L-1", "1-l"
+      ],
+      palmOrientation: [
+        "Palm up",
+        "Palm down",
+        "Palm in (toward signer)",
+        "Palm out (away from signer)",
+        "Palm left",
+        "Palm right",
+        "Diagonal in",
+        "Diagonal out",
+        "Palm-to-palm (two-handed)"
+      ],
+      location: [
+        "Neutral space",
+        "In front of chest",
+        "Chin",
+        "Mouth",
+        "Nose",
+        "Forehead",
+        "Temple",
+        "Ear",
+        "Side of head",
+        "Top of head",
+        "Shoulder",
+        "Upper arm",
+        "Elbow",
+        "Stomach",
+        "Side of torso",
+        "Near dominant hand",
+        "On non-dominant hand"
+      ],
+      movement: [
+        "Held (no movement)",
+        "Straight upward",
+        "Straight downward",
+        "Straight toward signer",
+        "Straight away from signer",
+        "Side-to-side",
+        "Circular movement",
+        "Small repeated taps",
+        "Repeated arc movement",
+        "Twisting at the wrist",
+        "Wiggling fingers",
+        "Opening and closing",
+        "Crossing hands",
+        "Brushing contact",
+        "Towards center of body",
+        "Away from center of body"
+      ],
+      nonManual: [
+        "Neutral facial expression",
+        "Eyebrows raised",
+        "Eyebrows furrowed",
+        "Head nod",
+        "Head shake",
+        "Head tilt left",
+        "Head tilt right",
+        "Mouth: “mm”",
+        "Mouth: “oo”",
+        "Mouth: “cha”",
+        "Mouth: “th”",
+        "Puffed cheeks",
+        "Squinted eyes",
+        "Wide eyes",
+        "Body lean forward",
+        "Body lean back",
+        "Shoulder shift"
+      ]
+    };
+
+    const selectedValues = {
+      handshape: null,
+      palmOrientation: null,
+      location: null,
+      movement: null,
+      nonManual: null
+    };
+
+    // Hand mode for each parameter: 'single', 'both-same', 'both-different'
+    const handModes = {
+      handshape: 'single',
+      palmOrientation: 'single',
+      location: 'single',
+      movement: 'single',
+      nonManual: 'single' // nonManual doesn't need hand mode
+    };
+
+    // Left and right hand values for parameters that support both hands
+    const leftHandValues = {
+      handshape: null,
+      palmOrientation: null,
+      location: null,
+      movement: null
+    };
+
+    const rightHandValues = {
+      handshape: null,
+      palmOrientation: null,
+      location: null,
+      movement: null
+    };
+
+    const PARAM_LABELS = {
+      handshape: "Handshape",
+      palmOrientation: "Palm orientation",
+      location: "Location",
+      movement: "Movement",
+      nonManual: "Non-manual signals"
+    };
+
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const optionsTitle = document.getElementById("options-title");
+    const optionsSubtitle = document.getElementById("options-subtitle");
+    const optionsHint = document.getElementById("options-hint");
+    const optionsGrid = document.getElementById("options-grid");
+    const handModeSelector = document.getElementById("hand-mode-selector");
+    const handModeButtons = document.querySelectorAll(".hand-mode-btn");
+
+    const descElements = {
+      handshape: document.getElementById("desc-handshape"),
+      palmOrientation: document.getElementById("desc-palmOrientation"),
+      location: document.getElementById("desc-location"),
+      movement: document.getElementById("desc-movement"),
+      nonManual: document.getElementById("desc-nonManual")
+    };
+
+    const summaryPill = document.getElementById("summary-pill");
+    const copyBtn = document.getElementById("copy-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const toastEl = document.getElementById("copy-toast-msg");
+
+    let currentParam = "handshape";
+
+    function updateHandModeButtons(paramKey) {
+      const currentMode = handModes[paramKey];
+      handModeButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === currentMode);
+      });
+    }
+
+    function setActiveTab(paramKey) {
+      currentParam = paramKey;
+      tabButtons.forEach(btn => {
+        const p = btn.getAttribute("data-param");
+        btn.classList.toggle("active", p === paramKey);
+      });
+      renderOptionsFor(paramKey);
+    }
+
+    function renderOptionsFor(paramKey) {
+      const label = PARAM_LABELS[paramKey];
+      optionsTitle.textContent = label + " Options";
+
+      // Show/hide hand mode selector for handshape, palmOrientation, location, and movement
+      if (paramKey === "handshape" || paramKey === "palmOrientation" || 
+          paramKey === "location" || paramKey === "movement") {
+        handModeSelector.style.display = "block";
+        // Update hand mode buttons to reflect current parameter's mode
+        updateHandModeButtons(paramKey);
+      } else {
+        handModeSelector.style.display = "none";
+      }
+
+      let subtitleText = "";
+      switch (paramKey) {
+        case "handshape":
+          subtitleText = "First select hand configuration, then choose handshape(s).";
+          break;
+        case "palmOrientation":
+          subtitleText = "First select hand configuration, then choose palm orientation(s).";
+          break;
+        case "location":
+          subtitleText = "First select hand configuration, then choose location(s).";
+          break;
+        case "movement":
+          subtitleText = "First select hand configuration, then choose movement(s).";
+          break;
+        case "nonManual":
+          subtitleText = "Add facial expression, head and body signals.";
+          break;
+      }
+      optionsSubtitle.textContent = subtitleText;
+
+      optionsHint.textContent =
+        "Currently editing: " +
+        label +
+        ". Your previous selections for other parameters are preserved in the right panel.";
+
+      optionsGrid.innerHTML = "";
+      const values = PARAMETERS[paramKey] || [];
+      
+      if (paramKey === "handshape") {
+        // Handshape has special handling with images
+        values.forEach(value => {
+          const chip = document.createElement("button");
+          chip.className = "handshape-chip";
+          
+          // Create image container
+          const imageDiv = document.createElement("div");
+          imageDiv.className = "handshape-image";
+          
+          // Try to load image - support multiple formats
+          const imageUrl = HANDSHAPE_IMAGES[value];
+          const placeholder = document.createElement("div");
+          placeholder.className = "handshape-image-placeholder";
+          placeholder.textContent = "✋";
+          
+          if (imageUrl) {
+            const img = document.createElement("img");
+            img.src = imageUrl;
+            img.alt = value;
+            img.loading = "lazy";
+            
+            // Try alternative formats if main image fails
+            const basePath = imageUrl.replace(/\.(png|jpg|jpeg|svg)$/i, '');
+            const formats = ['png', 'jpg', 'jpeg', 'svg'];
+            let formatIndex = 0;
+            
+            img.onerror = function() {
+              formatIndex++;
+              if (formatIndex < formats.length) {
+                // Try next format
+                this.src = `${basePath}.${formats[formatIndex]}`;
+              } else {
+                // All formats failed, show placeholder
+                this.style.display = 'none';
+                if (!imageDiv.querySelector('.handshape-image-placeholder')) {
+                  imageDiv.appendChild(placeholder);
+                }
+              }
+            };
+            
+            img.onload = function() {
+              // Remove placeholder if image loads successfully
+              const existingPlaceholder = imageDiv.querySelector('.handshape-image-placeholder');
+              if (existingPlaceholder) {
+                existingPlaceholder.remove();
+              }
+            };
+            
+            imageDiv.appendChild(img);
+            // Add placeholder initially (will be removed on successful load)
+            imageDiv.appendChild(placeholder);
+          } else {
+            // No image URL configured, show placeholder
+            imageDiv.appendChild(placeholder);
+          }
+          
+          // Create label
+          const label = document.createElement("div");
+          label.className = "handshape-label";
+          label.textContent = value;
+          
+          chip.appendChild(imageDiv);
+          chip.appendChild(label);
+          
+          // Check if this handshape is selected based on current mode
+          const currentMode = handModes[paramKey];
+          if (currentMode === 'single' || currentMode === 'both-same') {
+            if (selectedValues[paramKey] === value) {
+              chip.classList.add("selected");
+            }
+          } else if (currentMode === 'both-different') {
+            if (leftHandValues[paramKey] === value || rightHandValues[paramKey] === value) {
+              chip.classList.add("selected");
+            }
+          }
+
+          chip.addEventListener("click", () => {
+            handleParameterSelection(paramKey, value);
+          });
+
+          optionsGrid.appendChild(chip);
+        });
+      } else if (paramKey === "palmOrientation" || paramKey === "location" || paramKey === "movement") {
+        // Parameters with hand mode support
+        const currentMode = handModes[paramKey];
+        values.forEach(value => {
+          const chip = document.createElement("button");
+          chip.className = "option-chip";
+          chip.textContent = value;
+          
+          // Check if selected based on current mode
+          if (currentMode === 'single' || currentMode === 'both-same') {
+            if (selectedValues[paramKey] === value) {
+              chip.classList.add("selected");
+            }
+          } else if (currentMode === 'both-different') {
+            if (leftHandValues[paramKey] === value || rightHandValues[paramKey] === value) {
+              chip.classList.add("selected");
+            }
+          }
+
+          chip.addEventListener("click", () => {
+            handleParameterSelection(paramKey, value);
+          });
+
+          optionsGrid.appendChild(chip);
+        });
+      } else {
+        // nonManual parameter - no hand mode support
+        values.forEach(value => {
+          const chip = document.createElement("button");
+          chip.className = "option-chip";
+          chip.textContent = value;
+          if (selectedValues[paramKey] === value) {
+            chip.classList.add("selected");
+          }
+
+          chip.addEventListener("click", () => {
+            selectedValues[paramKey] = value;
+            updateDescription();
+            Array.from(optionsGrid.children).forEach(c =>
+              c.classList.remove("selected")
+            );
+            chip.classList.add("selected");
+          });
+
+          optionsGrid.appendChild(chip);
+        });
+      }
+    }
+
+    function handleParameterSelection(paramKey, value) {
+      const currentMode = handModes[paramKey];
+      
+      if (currentMode === 'single' || currentMode === 'both-same') {
+        selectedValues[paramKey] = value;
+        leftHandValues[paramKey] = null;
+        rightHandValues[paramKey] = null;
+      } else if (currentMode === 'both-different') {
+        if (!leftHandValues[paramKey]) {
+          leftHandValues[paramKey] = value;
+        } else if (!rightHandValues[paramKey]) {
+          rightHandValues[paramKey] = value;
+        } else {
+          // Reset and start over
+          leftHandValues[paramKey] = value;
+          rightHandValues[paramKey] = null;
+        }
+      }
+      updateDescription();
+      renderOptionsFor(paramKey);
+    }
+
+    function getParameterDescription(paramKey) {
+      const mode = handModes[paramKey];
+      let text = "";
+      
+      if (mode === 'single') {
+        if (selectedValues[paramKey]) {
+          text = `Single Hand, ${selectedValues[paramKey]}`;
+        }
+      } else if (mode === 'both-same') {
+        if (selectedValues[paramKey]) {
+          text = `Both Hands Same, ${selectedValues[paramKey]}`;
+        }
+      } else if (mode === 'both-different') {
+        if (leftHandValues[paramKey] && rightHandValues[paramKey]) {
+          text = `Both Hands Different, Left ${leftHandValues[paramKey]}, Right ${rightHandValues[paramKey]}`;
+        } else if (leftHandValues[paramKey]) {
+          text = `Both Hands Different, Left ${leftHandValues[paramKey]}, Right (select)`;
+        }
+      }
+      
+      return text;
+    }
+
+    function getParameterSummary(paramKey) {
+      const mode = handModes[paramKey];
+      let summary = "—";
+      
+      if (mode === 'single' && selectedValues[paramKey]) {
+        summary = `Single Hand, ${selectedValues[paramKey]}`;
+      } else if (mode === 'both-same' && selectedValues[paramKey]) {
+        summary = `Both Hands Same, ${selectedValues[paramKey]}`;
+      } else if (mode === 'both-different' && leftHandValues[paramKey] && rightHandValues[paramKey]) {
+        summary = `Both Hands Different, L:${leftHandValues[paramKey]}, R:${rightHandValues[paramKey]}`;
+      }
+      
+      return summary;
+    }
+
+    function updateDescription() {
+      // Handle parameters with hand mode support
+      const paramsWithHandMode = ['handshape', 'palmOrientation', 'location', 'movement'];
+      
+      paramsWithHandMode.forEach(paramKey => {
+        const span = descElements[paramKey];
+        const text = getParameterDescription(paramKey);
+        
+        if (text) {
+          span.textContent = text;
+          span.classList.remove("placeholder");
+        } else {
+          span.textContent = "(not selected yet)";
+          span.classList.add("placeholder");
+        }
+      });
+
+      // Handle nonManual parameter (no hand mode)
+      const nonManualSpan = descElements.nonManual;
+      const nonManualVal = selectedValues.nonManual;
+      if (nonManualVal && nonManualVal.trim() !== "") {
+        nonManualSpan.textContent = nonManualVal;
+        nonManualSpan.classList.remove("placeholder");
+      } else {
+        nonManualSpan.textContent = "(not selected yet)";
+        nonManualSpan.classList.add("placeholder");
+      }
+
+      // Update summary
+      const summaryText =
+        `Handshape: ${getParameterSummary('handshape')}; ` +
+        `Palm orientation: ${getParameterSummary('palmOrientation')}; ` +
+        `Location: ${getParameterSummary('location')}; ` +
+        `Movement: ${getParameterSummary('movement')}; ` +
+        `Non-manual signals: ${selectedValues.nonManual || "—"}.`;
+
+      summaryPill.textContent = summaryText;
+    }
+
+    function getFullDescriptionText() {
+      const paramsWithHandMode = ['handshape', 'palmOrientation', 'location', 'movement'];
+      const descriptions = [];
+      
+      paramsWithHandMode.forEach(paramKey => {
+        const desc = getParameterDescription(paramKey);
+        if (desc) {
+          descriptions.push(`${PARAM_LABELS[paramKey]}: ${desc}`);
+        } else {
+          descriptions.push(`${PARAM_LABELS[paramKey]}: not specified`);
+        }
+      });
+      
+      // Add nonManual
+      descriptions.push(`${PARAM_LABELS.nonManual}: ${selectedValues.nonManual || "not specified"}`);
+      
+      return descriptions.join("\n");
+    }
+
+    function resetAll() {
+      Object.keys(selectedValues).forEach(key => {
+        selectedValues[key] = null;
+      });
+      
+      // Reset hand modes for all parameters
+      Object.keys(handModes).forEach(key => {
+        handModes[key] = 'single';
+      });
+      
+      // Reset left and right hand values
+      Object.keys(leftHandValues).forEach(key => {
+        leftHandValues[key] = null;
+      });
+      Object.keys(rightHandValues).forEach(key => {
+        rightHandValues[key] = null;
+      });
+      
+      // Reset hand mode buttons
+      handModeButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === 'single');
+      });
+      
+      updateDescription();
+      renderOptionsFor(currentParam);
+    }
+
+    function showToast() {
+      toastEl.classList.add("show");
+      setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 1300);
+    }
+
+    // Hand mode selection
+    handModeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        
+        // Only update mode if current parameter supports hand mode
+        if (currentParam === "handshape" || currentParam === "palmOrientation" || 
+            currentParam === "location" || currentParam === "movement") {
+          handModes[currentParam] = mode;
+          
+          // Update button states
+          handModeButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          // Reset selections for current parameter when changing mode
+          selectedValues[currentParam] = null;
+          leftHandValues[currentParam] = null;
+          rightHandValues[currentParam] = null;
+          
+          updateDescription();
+          renderOptionsFor(currentParam);
+        }
+      });
+    });
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const paramKey = btn.getAttribute("data-param");
+        setActiveTab(paramKey);
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = getFullDescriptionText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast();
+      } catch (err) {
+        console.error("Clipboard copy failed", err);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resetAll();
+    });
+
+    // Init
+    updateHandModeButtons("handshape");
+    renderOptionsFor("handshape");
+    updateDescription();
+  </script>
+</body>
+</html>
